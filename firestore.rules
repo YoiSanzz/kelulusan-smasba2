@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == "ihsanosd11@gmail.com"
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Configs
+    match /configs/{configId} {
+      allow read: if true;
+      allow write: if isValidConfig(request.resource.data);
+      
+      function isValidConfig(data) {
+        return data.keys().hasAll(['countdownDate', 'announcementTitle', 'statusActive', 'customMessage', 'successMessage'])
+          // && data.keys().size() == 5 // Removed strict size to allow for added UI fields if any
+          && data.announcementTitle is string;
+      }
+    }
+
+    // Graduations
+    match /graduations/{nisn} {
+      allow get: if true;
+      allow list, create, update, delete: if true; // Permissive for static login demo
+
+      function isValidGraduation(data) {
+        return data.nisn is string && data.name is string;
+      }
+    }
+
+    // Admins
+    match /admins/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if false; // Admins managed via console or bootstrap
+    }
+  }
+}

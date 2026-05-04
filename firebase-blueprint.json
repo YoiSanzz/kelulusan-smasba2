@@ -1,0 +1,57 @@
+{
+  "entities": {
+    "Config": {
+      "title": "Config",
+      "description": "Global application configuration settings.",
+      "type": "object",
+      "properties": {
+        "countdownDate": { "type": "string", "description": "ISO date string for countdown timer" },
+        "announcementTitle": { "type": "string" },
+        "statusActive": { "type": "boolean" },
+        "customMessage": { "type": "string" },
+        "successMessage": { "type": "string" }
+      },
+      "required": ["countdownDate", "announcementTitle", "statusActive"]
+    },
+    "Graduation": {
+      "title": "Graduation",
+      "description": "Individual student graduation result.",
+      "type": "object",
+      "properties": {
+        "nisn": { "type": "string" },
+        "name": { "type": "string" },
+        "status": { "type": "string", "enum": ["LULUS", "TIDAK LULUS"] },
+        "driveLink": { "type": "string" },
+        "birthDate": { "type": "string" },
+        "parentName": { "type": "string" },
+        "note": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nisn", "name", "status"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Admin user profile.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin"] }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/configs/general": {
+      "schema": "Config",
+      "description": "Store for global app settings"
+    },
+    "/graduations/{nisn}": {
+      "schema": "Graduation",
+      "description": "Student graduation results indexed by NISN"
+    },
+    "/admins/{uid}": {
+      "schema": "Admin",
+      "description": "Admin users permitted to manage data"
+    }
+  }
+}

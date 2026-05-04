@@ -1,0 +1,6 @@
+{
+  "name": "Kelulusan SMA Budi Agung Medan",
+  "description": "Website pengumuman kelulusan siswa SMA Budi Agung Medan dengan fitur hitung mundur, manajemen data excel, dan akses login NISN berbasis Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
